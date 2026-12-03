@@ -37,7 +37,8 @@ export function useChat({
   );
 
   async function sendMessage(override?: string) {
-    const text = (typeof override === 'string' ? override : input).trim();
+    const retrying = typeof override === 'string';
+    const text = (retrying ? override : input).trim();
     if (!text || text.length > MAX_INPUT_CHARS || activeRequest.current) return;
     if (mode === 'live' && (!accessToken.trim() || !ready)) return;
     setInputError('');
@@ -52,7 +53,7 @@ export function useChat({
     activeRequest.current = controller;
     const id = ++generation.current;
     dispatch({ type: 'begin', id, text });
-    setInput('');
+    if (!retrying) setInput('');
     setInputError('');
     let timedOut = false;
     const timeout = setTimeout(() => {
