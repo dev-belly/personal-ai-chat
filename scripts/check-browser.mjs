@@ -209,13 +209,15 @@ try {
   await page.getByText('已取消本次请求。', { exact: true }).waitFor();
   await within(cancelled.closed);
   mode = 'complete';
+  await input.fill('另一条还没发送的草稿');
   await page.getByRole('button', { name: '重试这条消息' }).click();
   await page.getByText('完整新回复', { exact: true }).waitFor();
+  assert.equal(await input.inputValue(), '另一条还没发送的草稿');
   assert.deepEqual(
     normalizedMessages(calls.at(-1).messages).map((item) => item.content),
     ['incremental', '第一段第二段🙂', 'cancel-check'],
   );
-  console.log('PASS cancellation, partial label, retry and clean history');
+  console.log('PASS cancellation, partial label, retry, preserved draft and clean history');
   mode = 'error';
   await send('error-check');
   await page.getByText('这是一段未完成回答', { exact: true }).waitFor();
