@@ -114,13 +114,14 @@ export function useConversationHistory({ mode, messages, draft, restore, clear }
     } catch (failure) { report(operation, failure); }
     finally { finish(operation); }
   }
-  function download() {
+  function download(format: 'json' | 'txt') {
     try {
-      const serialized = exportConversation(mode, messages);
-      const url = URL.createObjectURL(new Blob([serialized], { type: 'application/json;charset=utf-8' }));
+      const serialized = exportConversation(mode, messages, format);
+      const type = format === 'txt' ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
+      const url = URL.createObjectURL(new Blob([serialized], { type }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `personal-ai-chat-${mode}-${Date.now()}.json`;
+      link.download = `personal-ai-chat-${mode}-${Date.now()}.${format}`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (failure) {
