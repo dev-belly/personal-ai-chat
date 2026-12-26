@@ -137,8 +137,16 @@ export function getConversationRepository(): ConversationRepository {
   return browserRepository ||= createConversationRepository();
 }
 
-export function exportConversation(mode: ChatMode, messages: DisplayMessage[]): string {
+export function exportConversation(mode: ChatMode, messages: DisplayMessage[], format: 'json' | 'txt' = 'json'): string {
   if (mode !== 'demo' && mode !== 'live') throw new ConversationStoreError('聊天模式不合法。');
+  if (format === 'txt') {
+    const labels = { user: '我', assistant: '助手', error: '错误' };
+    const turns = snapshotMessages(messages).map(({ role, status, content }) => {
+      const suffix = status === 'failed' ? '（发送失败）' : status === 'incomplete' ? '（未完成）' : '';
+      return `【${labels[role]}${suffix}】\n${content}`;
+    });
+    return [mode === 'demo' ? '本地模拟' : '真实服务', ...turns].join('\n\n') + '\n';
+  }
   return JSON.stringify({ format: 'personal-ai-chat', version: 1, mode,
     exportedAt: new Date().toISOString(), messages: snapshotMessages(messages) }, null, 2);
 }

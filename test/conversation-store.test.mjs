@@ -123,3 +123,14 @@ test('a damaged revision record cannot be repaired by silently overwriting it', 
   await assert.rejects(store.save({ id: first.id, expectedRevision: -1, mode: 'live', messages }), ConversationStoreError);
   assert.equal((await store.database.summaries.get(first.id)).revision, -1);
 });
+
+test('text transcript keeps turn order and delivery status without internal metadata', () => {
+  const rows = [
+    { ...messages[0], status: 'failed', requestId: 'internal-id', retryText: 'hidden' },
+    { ...messages[1], content: '第一行\n第二行 🎓', status: 'incomplete' },
+    { role: 'error', content: '网络中断' },
+  ];
+  assert.equal(exportConversation('live', rows, 'txt'),
+    '真实服务\n\n【我（发送失败）】\n学习 TypeScript\n\n【助手（未完成）】\n第一行\n第二行 🎓\n\n【错误】\n网络中断\n');
+  assert.throws(() => exportConversation('demo', [], 'txt'), ConversationStoreError);
+});

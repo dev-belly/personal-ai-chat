@@ -147,7 +147,8 @@ export default function ChatApp() {
         <button className="clear-btn" disabled={loading || history.busy} onClick={history.save}>
           {history.selected ? '更新保存' : '保存会话'}
         </button>
-        <button className="clear-btn" disabled={loading || history.busy} onClick={history.download}>导出会话</button>
+        <button className="clear-btn" disabled={loading || history.busy} onClick={() => history.download('json')}>导出 JSON</button>
+        <button className="clear-btn" disabled={loading || history.busy} onClick={() => history.download('txt')}>导出 TXT</button>
         <span>仅在点击保存后保留到本浏览器</span>
       </div>}
       {(history.notice || history.error || history.busy) && <div className="history-status" role="status">
